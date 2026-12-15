@@ -1,12 +1,16 @@
 package br.com.f1rst.employee_manager.employee.application.service;
 
 import br.com.f1rst.employee_manager.employee.api.DTOs.request.EmployeeRequest;
+import br.com.f1rst.employee_manager.employee.api.DTOs.response.EmployeeDetailedResponse;
 import br.com.f1rst.employee_manager.employee.api.DTOs.response.EmployeeResponse;
 import br.com.f1rst.employee_manager.employee.application.repository.EmployeeRepository;
 import br.com.f1rst.employee_manager.employee.domain.Employee;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
 
 
 @Service
@@ -21,5 +25,23 @@ public class EmployeeApplicationService implements EmployeeService {
         Employee registeredEmployee = employeeRepository.save(new Employee(request));
         log.info("[finish] EmployeeApplicationService - registerEmployee");
         return new EmployeeResponse(registeredEmployee);
+    }
+
+    @Override
+    public List<EmployeeResponse> findAllEmployees() {
+        log.info("[start] EmployeeApplicationService - findAllEmployees");
+        List<Employee> employeeList = employeeRepository.findAll();
+        log.info("[finish] EmployeeApplicationService - findAllEmployees");
+        return employeeList.stream()
+                .map(EmployeeResponse::new)
+                .toList();
+    }
+
+    @Override
+    public EmployeeDetailedResponse findEmployeeDetails(UUID employeeId) {
+        log.info("[start] EmployeeApplicationService - findEmployeeDetails");
+        Employee detailedEmployee = employeeRepository.findById(employeeId);
+        log.info("[finish] EmployeeApplicationService - findEmployeeDetails");
+        return new EmployeeDetailedResponse(detailedEmployee);
     }
 }
