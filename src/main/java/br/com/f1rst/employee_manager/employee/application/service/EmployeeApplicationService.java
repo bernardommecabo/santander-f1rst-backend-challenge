@@ -5,6 +5,7 @@ import br.com.f1rst.employee_manager.employee.api.DTOs.response.EmployeeDetailed
 import br.com.f1rst.employee_manager.employee.api.DTOs.response.EmployeeResponse;
 import br.com.f1rst.employee_manager.employee.application.repository.EmployeeRepository;
 import br.com.f1rst.employee_manager.employee.domain.Employee;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -43,5 +44,36 @@ public class EmployeeApplicationService implements EmployeeService {
         Employee detailedEmployee = employeeRepository.findById(employeeId);
         log.info("[finish] EmployeeApplicationService - findEmployeeDetails");
         return new EmployeeDetailedResponse(detailedEmployee);
+    }
+
+    @Override
+    public EmployeeDetailedResponse updateEmployee(UUID employeeId, EmployeeRequest request) {
+        log.info("[start] EmployeeApplicationService - updateEmployee");
+        Employee employee = employeeRepository.findById(employeeId);
+
+        if(employee != null){
+            employee.updateEmployee(request);
+            employeeRepository.save(employee);
+        }
+        else {
+            throw new EntityNotFoundException("Employee not found");
+        }
+
+        log.info("[finish] EmployeeApplicationService - updateEmployee");
+        return new EmployeeDetailedResponse(employee);
+    }
+
+    @Override
+    public void deleteEmployee(UUID employeeId) {
+        log.info("[start] EmployeeApplicationService - deleteEmployee");
+        Employee employee = employeeRepository.findById(employeeId);
+
+        if(employee != null){
+            employeeRepository.delete(employee);
+        }
+        else {
+            throw new EntityNotFoundException("Employee not found");
+        }
+        log.info("[finish] EmployeeApplicationService - deleteEmployee");
     }
 }

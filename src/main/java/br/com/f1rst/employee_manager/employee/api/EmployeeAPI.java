@@ -15,7 +15,7 @@ import java.util.UUID;
 public interface EmployeeAPI {
 
     @PostMapping
-    @ResponseStatus(HttpStatus.OK)
+    @ResponseStatus(HttpStatus.CREATED)
     EmployeeResponse registerEmployee(@RequestBody @Valid EmployeeRequest request);
 
     @GetMapping
@@ -25,4 +25,12 @@ public interface EmployeeAPI {
     @GetMapping("/{employeeId}")
     @ResponseStatus(HttpStatus.OK)
     EmployeeDetailedResponse findEmployee(@RequestParam UUID employeeId);
+
+    @PatchMapping("/{employeeId}")
+    @ResponseStatus(HttpStatus.OK)
+    EmployeeDetailedResponse updateEmployee(@PathVariable UUID employeeId, @RequestBody EmployeeRequest request);
+
+    @DeleteMapping("/{employeeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteEmployee(@PathVariable UUID employeeId);
 }

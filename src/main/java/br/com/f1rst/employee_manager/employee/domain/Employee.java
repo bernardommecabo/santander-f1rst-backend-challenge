@@ -59,4 +59,12 @@ public class Employee {
         this.mobileNumber = request.mobileNumber();
         this.address = new Address(request.address());
     }
+
+    public void updateEmployee(EmployeeRequest employeeRequest) {
+        this.fullName = employeeRequest.fullName();
+        this.employeeRole = employeeRequest.employeeRole();
+        this.salary = employeeRequest.salary();
+        this.mobileNumber = employeeRequest.mobileNumber();
+        this.address = new Address(employeeRequest.address());
+    }
 }

@@ -41,4 +41,19 @@ public class EmployeeController implements EmployeeAPI {
         log.info("[finish] EmployeeController - findEmployeeDetails");
         return detailedResponse;
     }
+
+    @Override
+    public EmployeeDetailedResponse updateEmployee(UUID employeeId, EmployeeRequest request) {
+        log.info("[start] EmployeeController - updateEmployee");
+        EmployeeDetailedResponse detailedResponse = employeeService.updateEmployee(employeeId, request);
+        log.info("[finish] EmployeeController - updateEmployee");
+        return detailedResponse;
+    }
+
+    @Override
+    public void deleteEmployee(UUID employeeId) {
+        log.info("[start] EmployeeController - deleteEmployee");
+        employeeService.deleteEmployee(employeeId);
+        log.info("[finish] EmployeeController - deleteEmployee");
+    }
 }

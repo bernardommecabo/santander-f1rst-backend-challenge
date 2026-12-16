@@ -11,4 +11,6 @@ public interface EmployeeRepository {
     List<Employee> findAll();
 
     Employee findById(UUID employeeId);
+
+    void delete(Employee employee);
 }

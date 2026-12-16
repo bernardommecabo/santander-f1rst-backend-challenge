@@ -15,4 +15,8 @@ public interface EmployeeService {
     List<EmployeeResponse> findAllEmployees();
 
     EmployeeDetailedResponse findEmployeeDetails(UUID employeeId);
+
+    EmployeeDetailedResponse updateEmployee(UUID employeeId, EmployeeRequest request);
+
+    void deleteEmployee(UUID employeeId);
 }
