@@ -43,7 +43,6 @@ public class EmployeeApplicationService implements EmployeeService {
         employeeRepository
             .findById(employeeId)
             .orElseThrow(() -> APIException.build(HttpStatus.NOT_FOUND, "Employee not found"));
-    ;
     log.info("[finish] EmployeeApplicationService - findEmployeeDetails");
     return new EmployeeDetailedResponse(employee);
   }

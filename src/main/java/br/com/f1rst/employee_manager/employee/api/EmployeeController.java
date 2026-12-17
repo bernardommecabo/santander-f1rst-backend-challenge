@@ -8,16 +8,19 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
 @Log4j2
+@Transactional(readOnly = true)
 public class EmployeeController implements EmployeeAPI {
 
   private final EmployeeService employeeService;
 
   @Override
+  @Transactional
   public EmployeeResponse registerEmployee(EmployeeRequest request) {
     log.info("[start] EmployeeController - registerEmployee");
     EmployeeResponse response = employeeService.registerEmployee(request);
@@ -42,6 +45,7 @@ public class EmployeeController implements EmployeeAPI {
   }
 
   @Override
+  @Transactional
   public EmployeeDetailedResponse updateEmployee(UUID employeeId, EmployeeRequest request) {
     log.info("[start] EmployeeController - updateEmployee");
     EmployeeDetailedResponse detailedResponse = employeeService.updateEmployee(employeeId, request);
@@ -50,6 +54,7 @@ public class EmployeeController implements EmployeeAPI {
   }
 
   @Override
+  @Transactional
   public void deleteEmployee(UUID employeeId) {
     log.info("[start] EmployeeController - deleteEmployee");
     employeeService.deleteEmployee(employeeId);
