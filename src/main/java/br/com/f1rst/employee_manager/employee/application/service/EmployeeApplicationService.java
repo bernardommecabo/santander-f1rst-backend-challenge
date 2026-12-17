@@ -5,75 +5,71 @@ import br.com.f1rst.employee_manager.employee.api.DTOs.response.EmployeeDetailed
 import br.com.f1rst.employee_manager.employee.api.DTOs.response.EmployeeResponse;
 import br.com.f1rst.employee_manager.employee.application.repository.EmployeeRepository;
 import br.com.f1rst.employee_manager.employee.domain.Employee;
-import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.springframework.stereotype.Service;
-
+import br.com.f1rst.employee_manager.handlers.exceptions.APIException;
 import java.util.List;
 import java.util.UUID;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 @Log4j2
 public class EmployeeApplicationService implements EmployeeService {
 
-    private final EmployeeRepository employeeRepository;
-    @Override
-    public EmployeeResponse registerEmployee(EmployeeRequest request) {
-        log.info("[start] EmployeeApplicationService - registerEmployee");
-        Employee registeredEmployee = employeeRepository.save(new Employee(request));
-        log.info("[finish] EmployeeApplicationService - registerEmployee");
-        return new EmployeeResponse(registeredEmployee);
-    }
+  private final EmployeeRepository employeeRepository;
 
-    @Override
-    public List<EmployeeResponse> findAllEmployees() {
-        log.info("[start] EmployeeApplicationService - findAllEmployees");
-        List<Employee> employeeList = employeeRepository.findAll();
-        log.info("[finish] EmployeeApplicationService - findAllEmployees");
-        return employeeList.stream()
-                .map(EmployeeResponse::new)
-                .toList();
-    }
+  @Override
+  public EmployeeResponse registerEmployee(EmployeeRequest request) {
+    log.info("[start] EmployeeApplicationService - registerEmployee");
+    Employee registeredEmployee = employeeRepository.save(new Employee(request));
+    log.info("[finish] EmployeeApplicationService - registerEmployee");
+    return new EmployeeResponse(registeredEmployee);
+  }
 
-    @Override
-    public EmployeeDetailedResponse findEmployeeDetails(UUID employeeId) {
-        log.info("[start] EmployeeApplicationService - findEmployeeDetails");
-        Employee detailedEmployee = employeeRepository.findById(employeeId);
-        log.info("[finish] EmployeeApplicationService - findEmployeeDetails");
-        return new EmployeeDetailedResponse(detailedEmployee);
-    }
+  @Override
+  public List<EmployeeResponse> findAllEmployees() {
+    log.info("[start] EmployeeApplicationService - findAllEmployees");
+    List<Employee> employeeList = employeeRepository.findAll();
+    log.info("[finish] EmployeeApplicationService - findAllEmployees");
+    return employeeList.stream().map(EmployeeResponse::new).toList();
+  }
 
-    @Override
-    public EmployeeDetailedResponse updateEmployee(UUID employeeId, EmployeeRequest request) {
-        log.info("[start] EmployeeApplicationService - updateEmployee");
-        Employee employee = employeeRepository.findById(employeeId);
+  @Override
+  public EmployeeDetailedResponse findEmployeeDetails(UUID employeeId) {
+    log.info("[start] EmployeeApplicationService - findEmployeeDetails");
+    Employee employee =
+        employeeRepository
+            .findById(employeeId)
+            .orElseThrow(() -> APIException.build(HttpStatus.NOT_FOUND, "Employee not found"));
+    ;
+    log.info("[finish] EmployeeApplicationService - findEmployeeDetails");
+    return new EmployeeDetailedResponse(employee);
+  }
 
-        if(employee != null){
-            employee.updateEmployee(request);
-            employeeRepository.save(employee);
-        }
-        else {
-            throw new EntityNotFoundException("Employee not found");
-        }
+  @Override
+  public EmployeeDetailedResponse updateEmployee(UUID employeeId, EmployeeRequest request) {
+    log.info("[start] EmployeeApplicationService - updateEmployee");
 
-        log.info("[finish] EmployeeApplicationService - updateEmployee");
-        return new EmployeeDetailedResponse(employee);
-    }
+    Employee employee =
+        employeeRepository
+            .findById(employeeId)
+            .orElseThrow(() -> APIException.build(HttpStatus.NOT_FOUND, "Employee not found"));
+    employee.updateEmployee(request);
+    employeeRepository.save(employee);
+    log.info("[finish] EmployeeApplicationService - updateEmployee");
+    return new EmployeeDetailedResponse(employee);
+  }
 
-    @Override
-    public void deleteEmployee(UUID employeeId) {
-        log.info("[start] EmployeeApplicationService - deleteEmployee");
-        Employee employee = employeeRepository.findById(employeeId);
-
-        if(employee != null){
-            employeeRepository.delete(employee);
-        }
-        else {
-            throw new EntityNotFoundException("Employee not found");
-        }
-        log.info("[finish] EmployeeApplicationService - deleteEmployee");
-    }
+  @Override
+  public void deleteEmployee(UUID employeeId) {
+    log.info("[start] EmployeeApplicationService - deleteEmployee");
+    Employee employee =
+        employeeRepository
+            .findById(employeeId)
+            .orElseThrow(() -> APIException.build(HttpStatus.NOT_FOUND, "Employee not found"));
+    employeeRepository.delete(employee);
+    log.info("[finish] EmployeeApplicationService - deleteEmployee");
+  }
 }
